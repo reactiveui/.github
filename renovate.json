@@ -14,6 +14,12 @@
   "prHourlyLimit": 10,
   "prConcurrentLimit": 10,
 
+  "automerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
+  "configMigration": true,
+
   "minimumReleaseAge": "3 days",
 
   "recreateWhen": "never",
@@ -84,24 +90,10 @@
       "minimumReleaseAge": "0 days"
     },
     {
-      "description": "Minor, patch and digest updates to actions from GitHub and Microsoft merge automatically.",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["/^actions//", "/^github//", "/^microsoft//"],
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
-      "automerge": true
-    },
-    {
       "description": "Every Docker image is pinned by digest, and a new digest is taken as soon as it is pushed so image security fixes are not held back.",
       "matchDatasources": ["docker"],
       "pinDigests": true,
       "minimumReleaseAge": "0 days"
-    },
-    {
-      "description": "Digest updates to Microsoft's, Docker's Dockerfile syntax and ReactiveUI's container images merge automatically.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/^mcr\\.microsoft\\.com//", "/^ghcr\\.io/reactiveui//", "docker/dockerfile"],
-      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
-      "automerge": true
     },
     {
       "description": "Group the Android binding libraries, which are versioned and released together. These two prefixes are the only Xamarin-prefixed packages still consumed (ReactiveUI.AndroidX, ReactiveUI.Validation.AndroidX); the Xamarin.Forms-era Xamarin.Android.Support.* line is gone.",
@@ -148,7 +140,7 @@
       "description": "Group Avalonia UI ecosystem (incl. Avalonia.ReactiveUI)",
       "matchManagers": ["nuget"],
       "groupName": "Avalonia",
-      "matchPackageNames": ["/^Avalonia(\\.|$)/", "MessageBox.Avalonia"]
+      "matchPackageNames": ["/^Avalonia(\\.|$)/", "MessageBox.Avalonia", "Citrus.Avalonia"]
     },
     {
       "description": "Group Uno Platform packages and project SDK versions",
@@ -264,10 +256,10 @@
       ]
     },
     {
-      "description": "Group benchmark tools.",
+      "description": "Group benchmark and test helpers that sit outside the framework groups.",
       "matchManagers": ["nuget"],
       "groupName": "test tooling",
-      "matchPackageNames": ["/^BenchmarkDotNet(\\.|$)/"]
+      "matchPackageNames": ["/^BenchmarkDotNet(\\.|$)/", "/^bunit(\\.|$)/", "/^NSubstitute(\\.|$)/", "Mocks.Maui"]
     },
     {
       "description": "Update the reference assemblies used by generator tests together.",
@@ -320,39 +312,26 @@
       "allowedVersions": "<5.0.0"
     },
     {
-      "description": "ASP.NET Core, MAUI, Microsoft.Extensions, Microsoft.Bcl and the runtime System.* packages are versioned per .NET major (one PackageVersion per major, selected by IsTargetFrameworkCompatible Choose blocks) so each entry stays matched to its TFM. Block cross-major bumps that would collapse those entries onto a single version; within-major patch/minor updates still flow.",
+      "description": "Microsoft and System packages are pinned once per .NET major, each pin inside the Directory.Packages.props Choose block (or condition) for its target framework. A pin on 10.x serves net10.0, so it stays on 10.x.",
       "matchManagers": ["nuget"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false,
-      "matchPackageNames": [
-        "/^Microsoft\\.AspNetCore\\./",
-        "/^Microsoft\\.Maui(\\.|$)/",
-        "/^Microsoft\\.Extensions\\./",
-        "/^Microsoft\\.Bcl\\./",
-        "/^System\\.(Text\\.Json|Collections\\.Immutable|Threading\\.Channels|Net\\.Http\\.Json|Net\\.ServerSentEvents|Runtime\\.Serialization\\.Formatters|IO\\.Hashing|Security\\.Cryptography\\.Pkcs)$/"
-      ]
-    },
-    {
-      "description": "Keep .NET 10 runtime package entries in the .NET 10 band.",
-      "matchManagers": ["nuget"],
-      "matchPackageNames": [
-        "/^Microsoft\\.(AspNetCore|Extensions|Bcl)\\./",
-        "/^Microsoft\\.Maui(\\.|$)/",
-        "/^System\\.(Text\\.Json|Collections\\.Immutable|Threading\\.Channels|Net\\.Http\\.Json|Net\\.ServerSentEvents|Runtime\\.Serialization\\.Formatters|IO\\.Hashing|Security\\.Cryptography\\.Pkcs)$/"
-      ],
+      "matchPackageNames": ["/^Microsoft\\./", "/^System\\./"],
       "matchCurrentVersion": "/^10\\./",
       "allowedVersions": "/^10\\./"
     },
     {
-      "description": "Keep .NET 11 runtime package entries in the .NET 11 band.",
+      "description": "A pin on 11.x serves net11.0, so it stays on 11.x. Pre-release versions are taken so the .NET 11 band follows previews and release candidates up to the stable release.",
       "matchManagers": ["nuget"],
-      "matchPackageNames": [
-        "/^Microsoft\\.(AspNetCore|Extensions|Bcl)\\./",
-        "/^Microsoft\\.Maui(\\.|$)/",
-        "/^System\\.(Text\\.Json|Collections\\.Immutable|Threading\\.Channels|Net\\.Http\\.Json|Net\\.ServerSentEvents|Runtime\\.Serialization\\.Formatters|IO\\.Hashing|Security\\.Cryptography\\.Pkcs)$/"
-      ],
+      "matchPackageNames": ["/^Microsoft\\./", "/^System\\./"],
       "matchCurrentVersion": "/^11\\./",
-      "allowedVersions": "/^11\\./"
+      "allowedVersions": "/^11\\./",
+      "ignoreUnstable": false
+    },
+    {
+      "description": "The .NET SDK in global.json and the workflows stays on .NET 11, including its previews and release candidates.",
+      "matchDatasources": ["dotnet-version"],
+      "matchPackageNames": ["dotnet-sdk"],
+      "allowedVersions": "/^11\\./",
+      "ignoreUnstable": false
     },
     {
       "description": "Keep Roslyn (Microsoft.CodeAnalysis.*) on its current major band. The compiler API and the analyzers move on independent major lines that are pinned to the toolchain in use, so block cross-major bumps; within-major patch/minor updates still flow.",
@@ -360,6 +339,13 @@
       "matchUpdateTypes": ["major"],
       "enabled": false,
       "matchPackageNames": ["/^Microsoft\\.CodeAnalysis(\\.|$)/"]
+    },
+    {
+      "description": "Roslyn compiler API pins on 4.x and the 5.0.0 slot are deliberate load floors: a generator or analyzer built against a newer Roslyn does not load in an older compiler, so these never move automatically. Only the current 5.x line updates.",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["/^Microsoft\\.CodeAnalysis(\\.(Common|CSharp|CSharp\\.Workspaces|Workspaces\\.Common|VisualBasic|VisualBasic\\.Workspaces))?$/"],
+      "matchCurrentVersion": "/^(4\\.|5\\.0\\.0$)/",
+      "enabled": false
     },
     {
       "description": "Roslyn authoring and API analyzers can update independently of the compiler API.",
