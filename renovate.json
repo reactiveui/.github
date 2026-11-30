@@ -77,10 +77,11 @@
       }
     },
     {
-      "description": "reactiveui/* actions and reusable workflows stay on @main so every repository picks up a shared change on its next run.",
+      "description": "reactiveui/* actions and reusable workflows are pinned to a commit on main, and each new commit merges as soon as it lands so a shared change reaches every repository without a release delay.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["/^reactiveui//"],
-      "pinDigests": false
+      "pinDigests": true,
+      "minimumReleaseAge": "0 days"
     },
     {
       "description": "Actions from GitHub and Microsoft are pinned by digest and taken as soon as they are released.",
