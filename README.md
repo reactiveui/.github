@@ -49,9 +49,14 @@ and Dockerfile `ARG` or `ENV` instructions. Windows App Runtime input defaults k
 the `major.minor` format used by the installer.
 
 Shared rules group related analyzers, build tools, test tools, adapters and package
-families. Runtime packages stay in their .NET 10 or .NET 11 major band. Renovate uses
-its default stable-release policy. Keep repository-specific compatibility pins in
-that repository's configuration. Local rules apply after the shared rules.
+families. NuGet packages from the `reactiveui` and `glennawatson` GitHub accounts
+share one automerge PR per repository, including major updates. Renovate can pick
+them up on its next run after release, with no cooldown. Required checks still
+apply before merging.
+
+Runtime packages stay in their .NET 10 or .NET 11 major band. Renovate uses its
+default stable-release policy. Keep repository-specific compatibility pins in the
+repository's configuration. Local rules apply after the shared rules.
 
 See Renovate's [NuGet manager](https://docs.renovatebot.com/modules/manager/nuget/),
 [custom manager presets](https://docs.renovatebot.com/presets-customManagers/) and

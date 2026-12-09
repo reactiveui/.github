@@ -77,10 +77,16 @@
       }
     },
     {
-      "description": "reactiveui/* actions and reusable workflows are pinned to a commit on main, and each new commit merges as soon as it lands so a shared change reaches every repository without a release delay.",
+      "description": "Pin reactiveui and glennawatson actions and reusable workflows by digest and take updates without a release cooldown.",
       "matchManagers": ["github-actions"],
-      "matchPackageNames": ["/^reactiveui//"],
+      "matchPackageNames": ["reactiveui/**", "glennawatson/**"],
       "pinDigests": true,
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Take releases from reactiveui and glennawatson repositories without a cooldown.",
+      "matchDatasources": ["!nuget"],
+      "matchSourceUrls": ["https://github.com/reactiveui/**", "https://github.com/glennawatson/**"],
       "minimumReleaseAge": "0 days"
     },
     {
@@ -126,18 +132,6 @@
       ]
     },
     {
-      "description": "Group Refit packages",
-      "matchManagers": ["nuget"],
-      "groupName": "Refit",
-      "matchPackageNames": ["/^Refit(\\.|$)/"]
-    },
-    {
-      "description": "Group ReactiveUI family",
-      "matchManagers": ["nuget"],
-      "groupName": "ReactiveUI",
-      "matchPackageNames": ["/^ReactiveUI(\\.|$)/"]
-    },
-    {
       "description": "Group Avalonia UI ecosystem (incl. Avalonia.ReactiveUI)",
       "matchManagers": ["nuget"],
       "groupName": "Avalonia",
@@ -148,12 +142,6 @@
       "matchManagers": ["nuget"],
       "groupName": "Uno Platform",
       "matchPackageNames": ["/^Uno(\\.|$)/"]
-    },
-    {
-      "description": "Group Splat packages",
-      "matchManagers": ["nuget"],
-      "groupName": "Splat",
-      "matchPackageNames": ["/^Splat(\\.|$)/"]
     },
     {
       "description": "Group NuGet client libraries (NuGet/NuGet.Client family)",
@@ -202,12 +190,6 @@
       "matchManagers": ["nuget"],
       "groupName": "App Center",
       "matchPackageNames": ["/^Microsoft\\.AppCenter(\\.|$)/"]
-    },
-    {
-      "description": "Group Akavache packages (lockstep release versions)",
-      "matchManagers": ["nuget"],
-      "groupName": "Akavache",
-      "matchPackageNames": ["/^Akavache(\\.|$)/"]
     },
     {
       "description": "Update SQLitePCLRaw and SQLite3MC bundles and providers together.",
@@ -354,6 +336,15 @@
       "matchPackageNames": ["/^Microsoft\\.CodeAnalysis\\.(Analyzers|(Public|Banned)ApiAnalyzers)$/"],
       "matchUpdateTypes": ["major"],
       "enabled": true
+    },
+    {
+      "description": "Group and automerge NuGet updates from reactiveui and glennawatson without a release cooldown.",
+      "matchDatasources": ["nuget"],
+      "matchSourceUrls": ["https://github.com/reactiveui/**", "https://github.com/glennawatson/**"],
+      "groupName": "ReactiveUI NuGet packages",
+      "separateMajorMinor": false,
+      "minimumReleaseAge": "0 days",
+      "automerge": true
     }
   ]
 }
