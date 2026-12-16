@@ -17,7 +17,7 @@ jobs:
       issues: write
       pull-requests: write
       discussions: write
-    uses: reactiveui/actions-common/.github/workflows/workflow-common-lock-threads.yml@2b4c19d03c3544aae98c02f9109f732adf424e79 # main
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-lock-threads.yml@7b6d4d8e912a0f5a1af799a0faeff0fe578e0b67 # main
     with:
       inactiveDays: 90
       lockReason: resolved
